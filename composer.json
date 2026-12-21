@@ -1,0 +1,70 @@
+{
+    "name": "cloudprint/cloudprint-php",
+    "description": "PHP client for CloudPrint remote printing, Developer Platform and Managed Accounts",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://cloudprint.me/",
+    "support": {
+        "source": "https://github.com/cloudprint-me/cloudprint-php",
+        "issues": "https://github.com/cloudprint-me/cloudprint-php/issues",
+        "docs": "https://cloudprint.me/docs/",
+        "security": "https://github.com/cloudprint-me/.github/blob/main/SECURITY.md"
+    },
+    "keywords": [
+        "cloudprint",
+        "printing",
+        "pdf",
+        "zpl",
+        "sdk"
+    ],
+    "require": {
+        "php": "^8.2",
+        "ext-openssl": "*",
+        "firebase/php-jwt": "^7.0",
+        "guzzlehttp/guzzle": "^7.9",
+        "guzzlehttp/psr7": "^2.7",
+        "psr/http-client": "^1.0",
+        "psr/http-message": "^1.1 || ^2.0",
+        "psr/log": "^2.0 || ^3.0",
+        "psr/simple-cache": "^3.0"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5 || ^12.5 || ^13.0",
+        "squizlabs/php_codesniffer": "^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "CloudPrint\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "CloudPrint\\Tests\\": "tests/"
+        }
+    },
+    "archive": {
+        "exclude": ["/*", "!/src", "!/composer.json", "!/README.md", "!/CHANGELOG.md", "!/LICENSE"]
+    },
+    "scripts": {
+        "openapi:sync": "@php tools/openapi.php sync",
+        "openapi:check": "@php tools/openapi.php check",
+        "test": "phpunit --bootstrap vendor/autoload.php tests",
+        "check": [
+            "@composer validate --strict",
+            "@openapi:check",
+            "@php tools/check-examples.php",
+            "@php -l build/readme.php",
+            "phpcs --standard=PSR12 src tests tools examples",
+            "phpstan analyse --level=max --no-progress src examples",
+            "@test"
+        ],
+        "coverage": [
+            "@test --coverage-filter src --coverage-cobertura build/coverage.xml --fail-on-phpunit-warning --fail-on-empty-test-suite",
+            "@php tests/coverage.php"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
