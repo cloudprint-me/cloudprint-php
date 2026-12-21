@@ -1,9 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
-### Added
-
-- Use a PSR-18 HTTP client to list printers, submit PDF or RAW jobs and check their status.
+- List printers and check their status.
+- Print PDFs and RAW labels from PHP and track each job.
 - Connect customer accounts through the Developer Platform and manage installations.
-- Create managed accounts, invite computers and retrieve usage reports.
+- Create Managed Accounts, invite computers and retrieve usage reports.

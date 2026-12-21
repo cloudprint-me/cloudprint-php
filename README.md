@@ -13,12 +13,20 @@ Print PDFs, labels and receipts on a local printer from a PHP server. CloudPrint
 
 ## Install
 
-Use PHP 8.2 or later in the 8.x series, OpenSSL and Composer. Run these commands from your application directory with an existing `composer.json`. If you already unpacked the SDK, skip the clone and point Composer to that directory.
+The SDK requires PHP 8.2 or later in the 8.x series and OpenSSL. To install version 0.1.0 or later from Packagist, run this command in your application directory.
+
+```sh
+composer require cloudprint/sdk
+```
+
+The SDK's public API may change between 0.x releases. Review the [changelog](https://github.com/cloudprint-me/cloudprint-php/blob/main/CHANGELOG.md) before upgrading. The `^0.1.0` constraint keeps updates within 0.1.x.
+
+To work from source, run these commands in a development project with an existing `composer.json`. Keep the checkout alongside the project.
 
 ```sh
 git clone --depth 1 https://github.com/cloudprint-me/cloudprint-php.git ../cloudprint-php
 composer config repositories.cloudprint path ../cloudprint-php
-composer require cloudprint/cloudprint-php:@dev
+composer require cloudprint/sdk:@dev
 ```
 
 ## List your printers
@@ -50,19 +58,17 @@ foreach ($client->printers()->all(limit: 50) as $printer) {
 
 ## Print a PDF
 
-Grant `documents:write` and `print_jobs:write`. Set `CLOUDPRINT_PRINTER_ID` to an ID from the list and `CLOUDPRINT_FILE` to the absolute path of a small PDF. Generate and save a unique `CLOUDPRINT_IDEMPOTENCY_KEY` for this print request.
-
-Run the [printing example](https://github.com/cloudprint-me/cloudprint-php/blob/main/examples/printing.php) from the SDK checkout. Composer also checks the development tools when resolving dependencies there. Enable DOM, SimpleXML, XML, XMLWriter, tokenizer and mbstring for the CLI. If you installed the ZIP, use the [standalone PHP example](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/printing.md#print-a-pdf-and-check-its-status) in your application instead.
+1. Grant `documents:write`, `print_jobs:write` and `print_jobs:read` to the Account API Client.
+2. Save the [standalone PHP example](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/printing.md#print-a-pdf-and-check-its-status) as `invoice.php` next to `vendor/`. Place a small PDF named `invoice.pdf` beside the script.
+3. Set `CLOUDPRINT_PRINTER_ID` to an ID from the list. Generate and save a unique `CLOUDPRINT_IDEMPOTENCY_KEY` for this print request.
 
 **Check the file and printer before using `--send`.** This command submits one real print job.
 
 ```sh
-cd ../cloudprint-php
-composer install --no-dev
-php examples/printing.php pdf --send
+php invoice.php --send
 ```
 
-Save the returned job ID. With `print_jobs:read`, call `$client->printJobs()->get($jobId)` in your application. From the checkout, you can also set `CLOUDPRINT_JOB_ID` and run `php examples/printing.php status`. A `printed` status means the operating system accepted the job. It cannot confirm physical output.
+Save the returned job ID. Use the printing client from `invoice.php` to call `$client->printJobs()->get($jobId)` later. A `printed` status means the operating system accepted the job. It cannot confirm physical output.
 
 After a timeout, retry with the **same key, printer, file and options**. Use a new key only for a new job. On HTTP 429, respect `Retry-After`. See [errors and retries](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/reference.md#configuration-and-failures) and the [example error handler](https://github.com/cloudprint-me/cloudprint-php/blob/main/examples/common.php).
 

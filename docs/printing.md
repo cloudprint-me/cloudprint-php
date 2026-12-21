@@ -4,7 +4,9 @@
 
 ## Run the examples
 
-These commands use the source checkout. The ZIP only contains the library. Enable DOM, SimpleXML, XML, XMLWriter, tokenizer and mbstring in the PHP CLI so Composer can resolve the development tools, then run `composer install --no-dev`. The [printing example](https://github.com/cloudprint-me/cloudprint-php/blob/main/examples/printing.php) uses the account credentials from the [quick start](https://github.com/cloudprint-me/cloudprint-php/blob/main/README.md#list-your-printers). Set the inputs in the last column before running a command.
+[Install `cloudprint/sdk`](https://github.com/cloudprint-me/cloudprint-php/blob/main/README.md#install) in your application. For a single PDF, use the [standalone example](#print-a-pdf-and-check-its-status) below.
+
+To run the CLI examples, copy the [examples directory](https://github.com/cloudprint-me/cloudprint-php/tree/main/examples) next to your application's `vendor/` directory. The [printing example](https://github.com/cloudprint-me/cloudprint-php/blob/main/examples/printing.php) uses the account credentials from the [quick start](https://github.com/cloudprint-me/cloudprint-php/blob/main/README.md#list-your-printers). Run each command from the application directory after setting the inputs in the last column.
 
 | Command | Additional environment variables |
 | --- | --- |

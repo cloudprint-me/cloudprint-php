@@ -1,5 +1,5 @@
 {
-    "name": "cloudprint/cloudprint-php",
+    "name": "cloudprint/sdk",
     "description": "PHP client for CloudPrint remote printing, Developer Platform and Managed Accounts",
     "type": "library",
     "license": "MIT",

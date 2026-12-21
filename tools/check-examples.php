@@ -4,12 +4,19 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__);
 $files = [$root . '/README.md', ...glob($root . '/docs/*.md')];
+$package = json_decode(file_get_contents($root . '/composer.json'), true, flags: JSON_THROW_ON_ERROR);
 
 // Isolate imports when compiling the snippets together with a single php -l.
 $source = "<?php\nnamespace { exit(1); }\n";
 $number = 0;
 foreach ($files as $file) {
     $markdown = file_get_contents($file);
+    if (
+        $file === $root . '/README.md'
+        && !in_array('composer require ' . $package['name'], preg_split('/\R/', $markdown), true)
+    ) {
+        throw new RuntimeException('The README install command must match composer.json.');
+    }
     // The distributed README must also work without the source-only examples and guides.
     if (preg_match('~\]\((?:\./)?(?:examples|docs)/~', $markdown)) {
         throw new RuntimeException('Use a public link to examples and guides in ' . basename($file));
