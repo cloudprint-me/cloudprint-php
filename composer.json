@@ -1,6 +1,6 @@
 {
     "name": "cloudprint/sdk",
-    "description": "PHP client for CloudPrint remote printing, Developer Platform and Managed Accounts",
+    "description": "Official CloudPrint PHP SDK for remote printing. Print PDFs, ZPL labels and receipts on local printers from your PHP application.",
     "type": "library",
     "license": "MIT",
     "homepage": "https://cloudprint.me/",
@@ -13,9 +13,20 @@
     "keywords": [
         "cloudprint",
         "printing",
+        "cloud-printing",
+        "remote-printing",
+        "printing-api",
+        "printer",
         "pdf",
+        "pdf-printing",
         "zpl",
-        "sdk"
+        "labels",
+        "label-printing",
+        "receipt-printing",
+        "thermal-printer",
+        "raw-printing",
+        "sdk",
+        "php"
     ],
     "require": {
         "php": "^8.2",

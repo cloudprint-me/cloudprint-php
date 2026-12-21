@@ -2,40 +2,26 @@
 
 # CloudPrint PHP SDK
 
-[![CI](https://github.com/cloudprint-me/cloudprint-php/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/cloudprint-me/cloudprint-php/actions/workflows/ci.yml?query=branch%3Amain) [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/cloudprint-me/cloudprint-php/blob/main/LICENSE)
+Print PDFs, ZPL labels and receipts on local printers from your PHP application.
+
+[![CI](https://github.com/cloudprint-me/cloudprint-php/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/cloudprint-me/cloudprint-php/actions/workflows/ci.yml?query=branch%3Amain) [![Packagist](https://img.shields.io/packagist/v/cloudprint/sdk)](https://packagist.org/packages/cloudprint/sdk) [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/cloudprint-me/cloudprint-php/blob/main/LICENSE)
 [![Coverage 97.45%](https://img.shields.io/badge/coverage-97.45%25-blue)](https://github.com/cloudprint-me/cloudprint-php/actions/workflows/ci.yml?query=branch%3Amain)
 
-Print PDFs, labels and receipts on a local printer from a PHP server. CloudPrint Agent runs on the computer connected to the printer.
+<a name="install"></a>
 
-[Documentation](https://cloudprint.me/docs/) · [API reference](https://cloudprint.me/docs/api/v1/) · [Account](https://my.cloudprint.me/) · [Examples](https://github.com/cloudprint-me/cloudprint-php/tree/main/examples)
+## Installation
 
-![Your PHP app sends a job to the CloudPrint API. CloudPrint Agent delivers it to the printer.](https://raw.githubusercontent.com/cloudprint-me/.github/main/assets/print-flow.jpg)
-
-## Install
-
-The SDK requires PHP 8.2 or later in the 8.x series and OpenSSL. To install version 0.1.0 or later from Packagist, run this command in your application directory.
+Requires PHP 8.2+ and OpenSSL.
 
 ```sh
 composer require cloudprint/sdk
 ```
 
-The SDK's public API may change between 0.x releases. Review the [changelog](https://github.com/cloudprint-me/cloudprint-php/blob/main/CHANGELOG.md) before upgrading. The `^0.1.0` constraint keeps updates within 0.1.x.
+<a name="list-your-printers"></a>
 
-To work from source, run these commands in a development project with an existing `composer.json`. Keep the checkout alongside the project.
+## Quick start
 
-```sh
-git clone --depth 1 https://github.com/cloudprint-me/cloudprint-php.git ../cloudprint-php
-composer config repositories.cloudprint path ../cloudprint-php
-composer require cloudprint/sdk:@dev
-```
-
-## List your printers
-
-1. [Connect CloudPrint Agent](https://cloudprint.me/docs/getting-started/) on a computer that can already print to your printer.
-2. [Create an Account API Client](https://cloudprint.me/docs/api/authentication/) with `printers:read`. Set `CLOUDPRINT_CLIENT_ID` and `CLOUDPRINT_CLIENT_SECRET` on your server. Keep credentials out of source control and logs.
-3. Save this as `printers.php` next to `vendor/` and run `php printers.php`. It only lists printers.
-
-![Install CloudPrint Agent, link the computer to your account and select a printer.](https://raw.githubusercontent.com/cloudprint-me/.github/main/assets/agent-setup.jpg)
+[Create an Account API Client](https://cloudprint.me/docs/api/authentication/) with `printers:read` and set the two environment variables below.
 
 ```php
 <?php
@@ -51,32 +37,21 @@ $client = Client::account(
     scopes: [Permission::PrintersRead],
 );
 
-foreach ($client->printers()->all(limit: 50) as $printer) {
+foreach ($client->printers()->all() as $printer) {
     printf("%s  %s  %s\n", $printer->id, $printer->name, $printer->status->value);
 }
 ```
 
-## Print a PDF
+Save this as `printers.php` next to `vendor/` and run `php printers.php` to list printers.
 
-1. Grant `documents:write`, `print_jobs:write` and `print_jobs:read` to the Account API Client.
-2. Save the [standalone PHP example](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/printing.md#print-a-pdf-and-check-its-status) as `invoice.php` next to `vendor/`. Place a small PDF named `invoice.pdf` beside the script.
-3. Set `CLOUDPRINT_PRINTER_ID` to an ID from the list. Generate and save a unique `CLOUDPRINT_IDEMPOTENCY_KEY` for this print request.
+## Printing
 
-**Check the file and printer before using `--send`.** This command submits one real print job.
+[Connect CloudPrint Agent](https://cloudprint.me/docs/getting-started/) on the computer with your printer. The [PDF example](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/printing.md#print-a-pdf-and-check-its-status) submits a real print job only when you pass `--send`.
 
-```sh
-php invoice.php --send
-```
+## Resources
 
-Save the returned job ID. Use the printing client from `invoice.php` to call `$client->printJobs()->get($jobId)` later. A `printed` status means the operating system accepted the job. It cannot confirm physical output.
-
-After a timeout, retry with the **same key, printer, file and options**. Use a new key only for a new job. On HTTP 429, respect `Retry-After`. See [errors and retries](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/reference.md#configuration-and-failures) and the [example error handler](https://github.com/cloudprint-me/cloudprint-php/blob/main/examples/common.php).
-
-## More examples
-
-- [Print large PDFs, ZPL labels and documents from URLs](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/printing.md#large-pdfs-zpl-and-urls).
-- [Connect existing customer accounts](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/platform.md) through the [Developer Platform](https://cloudprint.me/docs/developer-platform/) or [try the PHP example](https://github.com/cloudprint-me/cloudprint-php/blob/main/examples/platform.php).
-- [Provision Managed Accounts and invite computers](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/platform.md#managed-accounts).
-- [Browse client methods, authentication options and pagination](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/reference.md).
+- [Large PDFs, ZPL labels and URLs](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/printing.md#large-pdfs-zpl-and-urls) · [CLI examples](https://github.com/cloudprint-me/cloudprint-php/tree/main/examples)
+- [PHP reference](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/reference.md) · [API reference](https://cloudprint.me/docs/api/v1/) · [Errors and retries](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/reference.md#configuration-and-failures)
+- [Developer Platform](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/platform.md) · [Managed Accounts](https://github.com/cloudprint-me/cloudprint-php/blob/main/docs/platform.md#managed-accounts)
 
 [Issues](https://github.com/cloudprint-me/cloudprint-php/issues) · [Security](https://github.com/cloudprint-me/.github/blob/main/SECURITY.md) · [MIT license](https://github.com/cloudprint-me/cloudprint-php/blob/main/LICENSE)
