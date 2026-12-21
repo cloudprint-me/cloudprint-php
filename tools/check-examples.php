@@ -12,7 +12,7 @@ $number = 0;
 foreach ($files as $file) {
     $markdown = file_get_contents($file);
     if ($file === $root . '/README.md') {
-        preg_match_all('/^```sh\R(.*?)\R^```/ms', $markdown, $commands);
+        preg_match_all('/^```(?:bash|sh)\R(.*?)\R^```/ms', $markdown, $commands);
         if ($commands[1] !== ['composer require ' . $package['name']]) {
             throw new RuntimeException('The README install command must match composer.json.');
         }
@@ -37,7 +37,7 @@ foreach ($files as $file) {
             $target = file_get_contents($root . '/' . $path);
             preg_match_all('/^#+ (.+)$/m', strtolower($target), $headings);
             $anchors = str_replace(' ', '-', preg_replace('/[^\w -]/', '', $headings[1]));
-            if (!in_array($fragment, $anchors, true) && !str_contains($target, '<a name="' . $fragment . '">')) {
+            if (!in_array($fragment, $anchors, true)) {
                 throw new RuntimeException("Missing link target: $path#$fragment");
             }
         }
